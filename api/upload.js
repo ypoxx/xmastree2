@@ -85,7 +85,7 @@ export default async function handler(req, res) {
                 photos: [],
                 metadata: {
                     totalCount: 0,
-                    maxPhotos: 130,
+                    maxPhotos: 135,
                     lastUpdated: new Date().toISOString()
                 }
             };

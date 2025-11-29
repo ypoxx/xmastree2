@@ -91,114 +91,94 @@ main {
 
 .tree-container {
     position: relative;
-    width: 90vw;
-    max-width: 800px;
-    height: 80vh;
-    max-height: 900px;
-    min-height: 400px;
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 2rem 1rem;
 }
 
-/* SVG Tree Styles */
-.christmas-tree {
-    width: 100%;
-    height: 100%;
-    filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+/* Sphere Tree Container */
+.sphere-tree {
+    position: relative;
+    width: fit-content;
+    height: fit-content;
+    filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
 }
 
-.tree-branches {
-    transition: all 0.5s ease-out;
-}
-
-.tree-trunk {
-    transition: all 0.5s ease-out;
-}
-
-.tree-star {
-    filter: drop-shadow(0 0 10px #FFD700);
-    animation: starGlow 2s ease-in-out infinite;
-}
-
-@keyframes starGlow {
-    0%, 100% { filter: drop-shadow(0 0 10px #FFD700); }
-    50% { filter: drop-shadow(0 0 20px #FFD700) drop-shadow(0 0 30px #FFD700); }
-}
-
-.tree-growing {
-    animation: treeGrow 0.5s ease-out;
-}
-
-@keyframes treeGrow {
-    0% { transform: scale(0.95); }
-    50% { transform: scale(1.02); }
-    100% { transform: scale(1); }
-}
-
-/* Ornaments Container */
-.ornaments-container {
+/* Base Sphere Styles */
+.sphere {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-/* Individual Ornament */
-.ornament {
-    position: absolute;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    transform: translate(-50%, -50%);
     transition: transform 0.3s ease-out;
-    animation: ornamentSwing 2s ease-in-out infinite;
-    animation-delay: calc(var(--i, 0) * 0.1s);
+    cursor: pointer;
 }
 
-.ornament:hover {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1.1) !important;
+.sphere:hover {
+    transform: translate(-50%, -50%) scale(1.2);
     z-index: 100;
 }
 
-.ornament-new {
-    animation: ornamentDrop 1.5s ease-out, ornamentSwing 2s ease-in-out infinite 1.5s;
+/* Top Star Sphere */
+.sphere-star {
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle at 30% 30%, #FFD700, #FFA500);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4);
+    animation: starGlow 2s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-@keyframes ornamentDrop {
-    0% {
-        transform: translate(-50%, -200%) rotate(0deg);
-        opacity: 0;
-    }
-    60% {
-        transform: translate(-50%, -45%) rotate(10deg);
-        opacity: 1;
-    }
-    80% {
-        transform: translate(-50%, -52%) rotate(-5deg);
-    }
-    100% {
-        transform: translate(-50%, -50%) rotate(0deg);
-    }
+.sphere-star-icon {
+    font-size: 2.5rem;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
 }
 
-@keyframes ornamentSwing {
-    0%, 100% { transform: translate(-50%, -50%) rotate(var(--rotation, 0deg)); }
-    50% { transform: translate(-50%, -50%) rotate(calc(var(--rotation, 0deg) + 2deg)); }
+@keyframes starGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4); }
+    50% { box-shadow: 0 0 30px rgba(255, 215, 0, 1), 0 0 60px rgba(255, 215, 0, 0.6); }
 }
 
-/* Ornament Image */
-.ornament-image {
+/* Photo Sphere */
+.sphere-photo {
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    background: #1a1a1a;
+}
+
+.sphere-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
 
-/* Ornament Borders */
-.ornament-border-gold,
-.ornament-border-silver {
+/* Empty Sphere with Placeholder */
+.sphere-empty {
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+        inset 0 0 10px rgba(255, 255, 255, 0.1),
+        0 4px 10px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sphere-placeholder-icon {
+    font-size: 1.75rem;
+    opacity: 0.6;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Sphere Borders */
+.sphere-border-gold,
+.sphere-border-silver {
     position: absolute;
     top: 0;
     left: 0;
@@ -206,39 +186,42 @@ main {
     height: 100%;
     border-radius: 50%;
     pointer-events: none;
-    box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.5);
 }
 
-.ornament-border-gold {
+.sphere-border-gold {
     border: 3px solid #FFD700;
     box-shadow:
         inset 0 0 15px rgba(255, 215, 0, 0.6),
         0 0 10px rgba(255, 215, 0, 0.4);
 }
 
-.ornament-border-silver {
+.sphere-border-silver {
     border: 3px solid #C0C0C0;
     box-shadow:
         inset 0 0 15px rgba(192, 192, 192, 0.6),
         0 0 10px rgba(192, 192, 192, 0.4);
 }
 
-/* Glitter Effect */
-.ornament-glitter {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4), transparent 50%);
-    pointer-events: none;
-    animation: glitterShine 3s ease-in-out infinite;
+/* New Photo Animation */
+.sphere-new {
+    animation: sphereDrop 1.5s ease-out;
 }
 
-@keyframes glitterShine {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 0.6; }
+@keyframes sphereDrop {
+    0% {
+        transform: translate(-50%, -300%) scale(0.5);
+        opacity: 0;
+    }
+    60% {
+        transform: translate(-50%, -45%) scale(1.1);
+        opacity: 1;
+    }
+    80% {
+        transform: translate(-50%, -55%) scale(0.95);
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
 }
 
 /* Info Panel */
@@ -338,8 +321,27 @@ footer {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .tree-container {
-        height: 70vh;
+    .sphere-tree {
+        transform: scale(0.7);
+        transform-origin: top center;
+    }
+
+    .sphere {
+        width: 40px;
+        height: 40px;
+    }
+
+    .sphere-star {
+        width: 55px;
+        height: 55px;
+    }
+
+    .sphere-star-icon {
+        font-size: 2rem;
+    }
+
+    .sphere-placeholder-icon {
+        font-size: 1.4rem;
     }
 
     .info-panel {
@@ -353,9 +355,22 @@ footer {
 }
 
 @media (min-width: 1920px) {
-    .tree-container {
-        max-width: 1000px;
-        max-height: 1100px;
+    .sphere {
+        width: 60px;
+        height: 60px;
+    }
+
+    .sphere-star {
+        width: 80px;
+        height: 80px;
+    }
+
+    .sphere-star-icon {
+        font-size: 3rem;
+    }
+
+    .sphere-placeholder-icon {
+        font-size: 2rem;
     }
 }
 
