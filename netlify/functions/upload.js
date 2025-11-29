@@ -94,7 +94,7 @@ exports.handler = async (event, context) => {
                 photos: [],
                 metadata: {
                     totalCount: 0,
-                    maxPhotos: 130,
+                    maxPhotos: 135,
                     lastUpdated: new Date().toISOString()
                 }
             };

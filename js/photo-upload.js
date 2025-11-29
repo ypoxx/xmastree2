@@ -3,7 +3,7 @@
  * Manages photo upload, processing, and storage
  */
 
-const MAX_PHOTOS = 130;
+const MAX_PHOTOS = 135;
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const COOKIE_NAME = 'xmas_tree_uploaded';
 const COOKIE_EXPIRY_DATE = new Date('2025-12-31');

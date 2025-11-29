@@ -1,229 +1,44 @@
 /**
- * SVG Christmas Tree Generator
- * Generates a dynamic Christmas tree that grows based on the number of photos
+ * Sphere-Based Christmas Tree Generator
+ * Generates a Christmas tree made entirely of spheres/ornaments arranged in a triangle
  */
+
+const MAX_ROWS = 16; // 1+2+3+...+16 = 136 spheres
+const SPHERE_SIZE = 50; // Base sphere diameter in pixels
+const SPHERE_SPACING = 10; // Gap between spheres
+const PLACEHOLDER_ICONS = ['⭐', '❄️', '✨', '🎄', '🔔', '🎁'];
 
 /**
- * Calculate tree height based on photo count
- * @param {number} photoCount - Number of photos uploaded
- * @returns {number} Tree height in pixels
+ * Generate sphere grid positions in triangle formation
+ * @param {number} maxRows - Maximum number of rows (default 16)
+ * @returns {Array} Array of sphere positions {row, col, x, y}
  */
-function calculateTreeHeight(photoCount) {
-    const minHeight = 300; // Increased from 200 for better visibility
-    const maxHeight = 800;
-    const maxPhotos = 130;
-    return minHeight + (photoCount / maxPhotos) * (maxHeight - minHeight);
-}
-
-/**
- * Calculate number of branch levels based on photo count
- * @param {number} photoCount - Number of photos uploaded
- * @returns {number} Number of branch levels
- */
-function getBranchLevels(photoCount) {
-    if (photoCount <= 20) return 3;
-    if (photoCount <= 70) return 5;
-    return 7;
-}
-
-/**
- * Generate SVG Christmas tree
- * @param {number} photoCount - Number of photos to determine tree size
- * @returns {string} SVG markup for the tree
- */
-function generateTree(photoCount) {
-    const height = calculateTreeHeight(photoCount);
-    const width = height * 0.6;
-    const levels = getBranchLevels(photoCount);
-
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-
-    // Add space at top for star (40px) and bottom for trunk
-    const starOffset = 40;
-    const totalHeight = height + starOffset + 50;
-    svg.setAttribute("viewBox", `0 0 ${width} ${totalHeight}`);
-    svg.setAttribute("class", "christmas-tree");
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-
-    // Create defs for filters and gradients
-    const defs = document.createElementNS(svgNS, "defs");
-
-    // Gradient for tree
-    const gradient = document.createElementNS(svgNS, "linearGradient");
-    gradient.setAttribute("id", "treeGradient");
-    gradient.setAttribute("x1", "0%");
-    gradient.setAttribute("y1", "0%");
-    gradient.setAttribute("x2", "100%");
-    gradient.setAttribute("y2", "0%");
-
-    const stop1 = document.createElementNS(svgNS, "stop");
-    stop1.setAttribute("offset", "0%");
-    stop1.setAttribute("style", "stop-color:#2D5016;stop-opacity:1");
-
-    const stop2 = document.createElementNS(svgNS, "stop");
-    stop2.setAttribute("offset", "50%");
-    stop2.setAttribute("style", "stop-color:#3D6B1F;stop-opacity:1");
-
-    const stop3 = document.createElementNS(svgNS, "stop");
-    stop3.setAttribute("offset", "100%");
-    stop3.setAttribute("style", "stop-color:#4A7C28;stop-opacity:1");
-
-    gradient.appendChild(stop1);
-    gradient.appendChild(stop2);
-    gradient.appendChild(stop3);
-    defs.appendChild(gradient);
-
-    // Glitter filter for ornaments
-    const filter = document.createElementNS(svgNS, "filter");
-    filter.setAttribute("id", "glitter");
-
-    const feTurbulence = document.createElementNS(svgNS, "feTurbulence");
-    feTurbulence.setAttribute("type", "fractalNoise");
-    feTurbulence.setAttribute("baseFrequency", "0.9");
-    feTurbulence.setAttribute("numOctaves", "3");
-    feTurbulence.setAttribute("result", "noise");
-
-    const feDisplacementMap = document.createElementNS(svgNS, "feDisplacementMap");
-    feDisplacementMap.setAttribute("in", "SourceGraphic");
-    feDisplacementMap.setAttribute("in2", "noise");
-    feDisplacementMap.setAttribute("scale", "2");
-
-    filter.appendChild(feTurbulence);
-    filter.appendChild(feDisplacementMap);
-    defs.appendChild(filter);
-
-    svg.appendChild(defs);
-
-    // Create tree trunk (offset by starOffset)
-    const starOffset = 40;
-    const trunkWidth = width * 0.1;
-    const trunkHeight = height * 0.15;
-    const trunk = document.createElementNS(svgNS, "rect");
-    trunk.setAttribute("x", (width - trunkWidth) / 2);
-    trunk.setAttribute("y", starOffset + height - trunkHeight);
-    trunk.setAttribute("width", trunkWidth);
-    trunk.setAttribute("height", trunkHeight);
-    trunk.setAttribute("fill", "#4A3728");
-    trunk.setAttribute("class", "tree-trunk");
-
-    // Create tree branches (triangular sections, offset by starOffset)
-    const branchGroup = document.createElementNS(svgNS, "g");
-    branchGroup.setAttribute("class", "tree-branches");
-
-    const branchHeight = (height - trunkHeight) / levels;
-
-    for (let i = 0; i < levels; i++) {
-        const levelWidth = width * (0.9 - (i * 0.08));
-        const levelTop = starOffset + i * branchHeight * 0.85;
-        const levelBottom = levelTop + branchHeight * 1.2;
-
-        const points = `
-            ${width / 2},${levelTop}
-            ${(width - levelWidth) / 2},${levelBottom}
-            ${(width + levelWidth) / 2},${levelBottom}
-        `;
-
-        const branch = document.createElementNS(svgNS, "polygon");
-        branch.setAttribute("points", points);
-        branch.setAttribute("fill", "url(#treeGradient)");
-        branch.setAttribute("class", `branch-level-${i}`);
-        branch.setAttribute("data-level", i);
-
-        branchGroup.appendChild(branch);
-    }
-
-    // Create star on top (positioned at top of viewBox)
-    const star = document.createElementNS(svgNS, "polygon");
-    const starSize = 25;
-    const starPoints = [];
-    for (let i = 0; i < 5; i++) {
-        const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-        const x = width / 2 + Math.cos(angle) * starSize;
-        const y = 20 + Math.sin(angle) * starSize; // Positioned at top with some padding
-        starPoints.push(`${x},${y}`);
-    }
-    star.setAttribute("points", starPoints.join(" "));
-    star.setAttribute("fill", "#FFD700");
-    star.setAttribute("class", "tree-star");
-
-    svg.appendChild(branchGroup);
-    svg.appendChild(trunk);
-    svg.appendChild(star);
-
-    return svg;
-}
-
-/**
- * Generate photo positions on the tree
- * Uses seeded random to ensure consistent positions for all viewers
- * @param {number} photoCount - Number of photos
- * @param {number} treeHeight - Height of the tree
- * @param {number} treeWidth - Width of the tree
- * @param {number} seed - Seed for random number generator
- * @returns {Array} Array of position objects {x, y, rotation, size}
- */
-function generatePhotoPositions(photoCount, treeHeight, treeWidth, seed) {
-    const rng = seededRandom(seed);
+function generateSphereGrid(maxRows = MAX_ROWS) {
     const positions = [];
-    const ornamentRadius = 25; // Base radius
-    const maxAttempts = 100;
+    const totalWidth = maxRows * (SPHERE_SIZE + SPHERE_SPACING);
+    const totalHeight = maxRows * (SPHERE_SIZE + SPHERE_SPACING);
 
-    const trunkHeight = treeHeight * 0.15;
-    const availableHeight = treeHeight - trunkHeight;
+    let sphereIndex = 0;
 
-    for (let i = 0; i < photoCount; i++) {
-        let attempts = 0;
-        let validPosition = null;
+    for (let row = 0; row < maxRows; row++) {
+        const spheresInRow = row + 1;
+        const rowWidth = spheresInRow * (SPHERE_SIZE + SPHERE_SPACING);
+        const rowStartX = (totalWidth - rowWidth) / 2;
 
-        while (attempts < maxAttempts && !validPosition) {
-            // Random position within tree bounds
-            const yProgress = rng();
-            const y = yProgress * availableHeight;
+        for (let col = 0; col < spheresInRow; col++) {
+            const x = rowStartX + col * (SPHERE_SIZE + SPHERE_SPACING) + SPHERE_SIZE / 2;
+            const y = row * (SPHERE_SIZE + SPHERE_SPACING) + SPHERE_SIZE / 2;
 
-            // Calculate tree width at this height (triangle shape)
-            const widthAtHeight = treeWidth * (1 - yProgress * 0.7);
-            const centerX = treeWidth / 2;
-            const xOffset = (rng() - 0.5) * widthAtHeight * 0.8;
-            const x = centerX + xOffset;
-
-            // Random rotation
-            const rotation = (rng() - 0.5) * 10; // -5° to +5°
-
-            // Random size variation
-            const size = ornamentRadius + (rng() - 0.5) * 10; // ±5px variation
-
-            const newPosition = { x, y, rotation, radius: size };
-
-            // Check collision with existing positions
-            let hasCollision = false;
-            for (const pos of positions) {
-                if (circlesCollide(newPosition, pos, 10)) {
-                    hasCollision = true;
-                    break;
-                }
-            }
-
-            if (!hasCollision) {
-                validPosition = newPosition;
-            }
-
-            attempts++;
-        }
-
-        // If we couldn't find a valid position, just place it anyway
-        if (validPosition) {
-            positions.push(validPosition);
-        } else {
-            // Fallback: place in spiral pattern
-            const angle = i * 2.4;
-            const radius = (i % 10) * 20;
             positions.push({
-                x: treeWidth / 2 + Math.cos(angle) * radius,
-                y: (i / photoCount) * availableHeight,
-                rotation: (rng() - 0.5) * 10,
-                radius: ornamentRadius
+                index: sphereIndex,
+                row,
+                col,
+                x,
+                y,
+                isTopStar: row === 0 && col === 0
             });
+
+            sphereIndex++;
         }
     }
 
@@ -231,29 +46,54 @@ function generatePhotoPositions(photoCount, treeHeight, treeWidth, seed) {
 }
 
 /**
- * Get branch positions for more accurate ornament placement
- * @param {number} levels - Number of branch levels
- * @param {number} treeHeight - Tree height
- * @param {number} treeWidth - Tree width
- * @returns {Array} Array of branch bounds {yTop, yBottom, widthLeft, widthRight}
+ * Shuffle photos to sphere positions using seeded random
+ * @param {Array} photos - Array of photo objects
+ * @param {number} totalSpheres - Total number of spheres in grid
+ * @param {number} seed - Seed for random number generator
+ * @returns {Array} Array mapping sphere index to photo (null if empty)
  */
-function getBranchBounds(levels, treeHeight, treeWidth) {
-    const bounds = [];
-    const trunkHeight = treeHeight * 0.15;
-    const branchHeight = (treeHeight - trunkHeight) / levels;
+function shufflePhotosToSpheres(photos, totalSpheres, seed) {
+    const mapping = new Array(totalSpheres).fill(null);
 
-    for (let i = 0; i < levels; i++) {
-        const levelWidth = treeWidth * (0.9 - (i * 0.08));
-        const levelTop = i * branchHeight * 0.85;
-        const levelBottom = levelTop + branchHeight * 1.2;
-
-        bounds.push({
-            yTop: levelTop,
-            yBottom: levelBottom,
-            widthLeft: (treeWidth - levelWidth) / 2,
-            widthRight: (treeWidth + levelWidth) / 2
-        });
+    // Create array of available sphere indices (excluding top star)
+    const availableIndices = [];
+    for (let i = 1; i < totalSpheres; i++) {
+        availableIndices.push(i);
     }
 
-    return bounds;
+    // Fisher-Yates shuffle with seeded random
+    const rng = seededRandom(seed);
+    for (let i = availableIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [availableIndices[i], availableIndices[j]] = [availableIndices[j], availableIndices[i]];
+    }
+
+    // Assign photos to shuffled positions
+    for (let i = 0; i < photos.length && i < availableIndices.length; i++) {
+        mapping[availableIndices[i]] = photos[i];
+    }
+
+    return mapping;
+}
+
+/**
+ * Get placeholder icon for empty sphere
+ * @param {number} sphereIndex - Index of the sphere
+ * @param {number} seed - Seed for consistent icon selection
+ * @returns {string} Icon emoji
+ */
+function getPlaceholderIcon(sphereIndex, seed) {
+    // Use seeded random for consistent icon assignment
+    const rng = seededRandom(seed + sphereIndex);
+    const iconIndex = Math.floor(rng() * PLACEHOLDER_ICONS.length);
+    return PLACEHOLDER_ICONS[iconIndex];
+}
+
+/**
+ * Calculate total number of spheres for given rows
+ * @param {number} rows - Number of rows
+ * @returns {number} Total spheres (1+2+3+...+rows)
+ */
+function calculateTotalSpheres(rows) {
+    return (rows * (rows + 1)) / 2;
 }

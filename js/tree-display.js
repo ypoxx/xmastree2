@@ -70,7 +70,7 @@ async function loadPhotoData() {
             photos: [],
             metadata: {
                 totalCount: 0,
-                maxPhotos: 130,
+                maxPhotos: 135,
                 lastUpdated: new Date().toISOString()
             }
         };
@@ -107,95 +107,85 @@ function renderTree(photoData, isNewPhoto = false) {
     // Clear existing content
     container.innerHTML = '';
 
-    const photoCount = photoData.photos.length;
-    const treeHeight = calculateTreeHeight(photoCount);
-    const treeWidth = treeHeight * 0.6;
+    // Generate sphere grid (136 total spheres)
+    const spherePositions = generateSphereGrid(MAX_ROWS);
+    const totalSpheres = spherePositions.length;
 
-    // Generate tree SVG
-    const treeSVG = generateTree(photoCount);
-    container.appendChild(treeSVG);
+    // Generate seed for shuffling (date + reload timestamp for reordering on reload)
+    const seed = getTodaySeed() + Date.now();
 
-    // Generate photo positions using today's seed
-    const seed = getTodaySeed();
-    const positions = generatePhotoPositions(photoCount, treeHeight, treeWidth, seed);
+    // Shuffle photos to sphere positions
+    const photoMapping = shufflePhotosToSpheres(photoData.photos, totalSpheres, seed);
 
-    // Create photo ornaments
-    const ornamentsContainer = document.createElement('div');
-    ornamentsContainer.className = 'ornaments-container';
-    ornamentsContainer.style.position = 'absolute';
-    ornamentsContainer.style.top = '0';
-    ornamentsContainer.style.left = '0';
-    ornamentsContainer.style.width = '100%';
-    ornamentsContainer.style.height = '100%';
-    ornamentsContainer.style.pointerEvents = 'none';
+    // Create tree container with proper sizing
+    const treeWrapper = document.createElement('div');
+    treeWrapper.className = 'sphere-tree';
 
-    photoData.photos.forEach((photo, index) => {
-        if (index < positions.length) {
-            const ornament = createOrnament(photo, positions[index], index, isNewPhoto && index === photoCount - 1);
-            ornamentsContainer.appendChild(ornament);
-        }
+    // Render all spheres
+    spherePositions.forEach((position) => {
+        const photo = photoMapping[position.index];
+        const sphere = createSphere(position, photo, seed, isNewPhoto);
+        treeWrapper.appendChild(sphere);
     });
 
-    container.appendChild(ornamentsContainer);
-
-    // Add animation class to tree if it's growing
-    if (isNewPhoto) {
-        treeSVG.classList.add('tree-growing');
-        setTimeout(() => treeSVG.classList.remove('tree-growing'), 500);
-    }
+    container.appendChild(treeWrapper);
 }
 
 /**
- * Create a photo ornament element
- * @param {Object} photo - Photo data
- * @param {Object} position - Position data {x, y, rotation, radius}
- * @param {number} index - Photo index
- * @param {boolean} isNew - Whether this is a newly added photo
- * @returns {HTMLElement} Ornament element
+ * Create a sphere element (with photo or placeholder)
+ * @param {Object} position - Position data {index, row, col, x, y, isTopStar}
+ * @param {Object|null} photo - Photo data (null if empty)
+ * @param {number} seed - Seed for placeholder icon selection
+ * @param {boolean} isNewPhoto - Whether this tree has a new photo
+ * @returns {HTMLElement} Sphere element
  */
-function createOrnament(photo, position, index, isNew = false) {
-    const ornament = document.createElement('div');
-    ornament.className = 'ornament';
-    if (isNew) {
-        ornament.classList.add('ornament-new');
+function createSphere(position, photo, seed, isNewPhoto = false) {
+    const sphere = document.createElement('div');
+    sphere.className = 'sphere';
+
+    // Position sphere
+    sphere.style.left = `${position.x}px`;
+    sphere.style.top = `${position.y}px`;
+
+    // Handle top star specially
+    if (position.isTopStar) {
+        sphere.classList.add('sphere-star');
+        sphere.innerHTML = '<div class="sphere-star-icon">⭐</div>';
+        return sphere;
     }
 
-    // Calculate position as percentage for responsiveness
-    const photoCount = currentPhotoData.photos.length;
-    const treeHeight = calculateTreeHeight(photoCount);
-    const treeWidth = treeHeight * 0.6;
+    // Add animation for new photos
+    if (isNewPhoto && photo) {
+        sphere.classList.add('sphere-new');
+    }
 
-    // Position relative to tree dimensions (add star offset)
-    const starOffset = 40; // Space for star at top
-    const leftPercent = (position.x / treeWidth) * 100;
-    const topPercent = ((position.y + starOffset) / (treeHeight + starOffset)) * 100;
+    if (photo) {
+        // Sphere with photo
+        sphere.classList.add('sphere-photo');
 
-    ornament.style.left = `${leftPercent}%`;
-    ornament.style.top = `${topPercent}%`;
-    ornament.style.transform = `translate(-50%, -50%) rotate(${position.rotation}deg)`;
-    ornament.style.setProperty('--rotation', `${position.rotation}deg`);
-    ornament.style.width = `${position.radius * 2}px`;
-    ornament.style.height = `${position.radius * 2}px`;
+        const img = document.createElement('img');
+        img.src = photo.imageData;
+        img.alt = 'Team member';
+        img.className = 'sphere-image';
 
-    // Create image
-    const img = document.createElement('img');
-    img.src = photo.imageData;
-    img.alt = 'Team member';
-    img.className = 'ornament-image';
+        // Alternating gold/silver border
+        const border = document.createElement('div');
+        border.className = position.index % 2 === 0 ? 'sphere-border-gold' : 'sphere-border-silver';
 
-    // Create border (alternating gold/silver)
-    const border = document.createElement('div');
-    border.className = index % 2 === 0 ? 'ornament-border-gold' : 'ornament-border-silver';
+        sphere.appendChild(img);
+        sphere.appendChild(border);
+    } else {
+        // Empty sphere with placeholder icon
+        sphere.classList.add('sphere-empty');
 
-    // Create glitter overlay
-    const glitter = document.createElement('div');
-    glitter.className = 'ornament-glitter';
+        const icon = document.createElement('div');
+        icon.className = 'sphere-placeholder-icon';
+        icon.textContent = getPlaceholderIcon(position.index, seed);
 
-    ornament.appendChild(img);
-    ornament.appendChild(border);
-    ornament.appendChild(glitter);
+        sphere.appendChild(icon);
+    }
 
-    return ornament;
+    return sphere;
 }
 
 /**
